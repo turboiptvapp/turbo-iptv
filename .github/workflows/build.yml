@@ -40,7 +40,16 @@ jobs:
 
       - name: Build APK
         working-directory: turbo-iptv
-        run: gradle assembleDebug -Pandroid.useAndroidX=true
+                run: |
+          cat > fix-java.gradle <<'EOF'
+          allprojects {
+              tasks.withType(JavaCompile).configureEach {
+                  sourceCompatibility = '17'
+                  targetCompatibility = '17'
+              }
+          }
+          EOF
+          gradle -I fix-java.gradle assembleDebug -Pandroid.useAndroidX=true
 
       - uses: actions/upload-artifact@v4
         with:
