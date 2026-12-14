@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
-      - 'turbo-iptv-android-v0.1.zip'
+      - 'turbo-iptv-android-v1.3.zip'
 
 jobs:
   build:
