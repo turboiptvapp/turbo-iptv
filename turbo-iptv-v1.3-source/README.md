@@ -1,0 +1,8 @@
+# TURBO IPTV — Android 0.1
+Android Studio ile bu klasörü açın, JDK 17 ve Android SDK 35 kurun, Gradle senkronizasyonu yapın. Run ile cihazda deneyin. Build APK ile APK oluşturabilirsiniz. Bu kaynak kodu burada derlenmedi veya cihazda test edilmedi.
+
+Mevcut prototip: HTTPS M3U listesi, kanal seçimi, doğrudan HTTPS yayın ve Media3/HLS oynatma. Android TV başlatıcı kaydı vardır; kumanda ve TV görünümü test edilmemiştir. Yalnızca yetkili yayınları kullanın. HTTP bağlantıları güvenlik için kapalıdır.
+
+Henüz yok: Xtream Codes, EPG, favoriler, film/dizi kategorileri, güvenli kimlik bilgisi saklama, lisans sunucusu, ödeme, diğer platformlar. Üretim öncesi hata yönetimi, TV tasarımı ve güvenlik testleri gerekir.
+
+Lisans planı: sunucuda hesap/cihaz kaydı ve UTC başlangıç zamanı; 7 günlük deneme; mağaza ödeme doğrulaması; sunucu imzalı süreli erişim; yönetici paneli. İstemci saatine güvenilmemeli. Google Play ve Apple mağaza ödeme kuralları yayın öncesi doğrulanmalı.
