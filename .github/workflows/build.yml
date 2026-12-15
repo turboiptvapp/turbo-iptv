@@ -1,38 +1,30 @@
 name: TURBO IPTV APK
-
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/build.yml'
-      - 'turbo-iptv-v1.5-source/**'
-
+      - 'turbo-iptv-v1.6-source/**'
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Android SDK
         run: |
-          echo "sdk.dir=$ANDROID_HOME" > turbo-iptv-v1.5-source/local.properties
-
+          echo "sdk.dir=$ANDROID_HOME" > turbo-iptv-v1.6-source/local.properties
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Build APK
-        working-directory: turbo-iptv-v1.5-source
+        working-directory: turbo-iptv-v1.6-source
         run: gradle assembleDebug -Pandroid.useAndroidX=true --stacktrace
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TURBO-IPTV-v1.5
-          path: turbo-iptv-v1.5-source/app/build/outputs/apk/debug/*.apk
+          name: TURBO-IPTV-v1.6
+          path: turbo-iptv-v1.6-source/app/build/outputs/apk/debug/*.apk
