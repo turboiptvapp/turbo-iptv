@@ -81,14 +81,7 @@ class MainActivity : Activity() {
  private fun dashboard(){
     body.background=GradientDrawable(GradientDrawable.Orientation.TL_BR,
         intArrayOf(0xff300b19.toInt(),0xff050918.toInt(),0xff09264b.toInt()))
-    val logo=label("ϟ TURBO IPTV ϟ",40f).apply {
-        gravity=17
-        typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC)
-        setShadowLayer(dp(6).toFloat(),0f,dp(3).toFloat(),0xffff263c.toInt())
-        val titleText=android.text.SpannableString(text)
-        titleText.setSpan(android.text.style.ForegroundColorSpan(0xffff3848.toInt()),8,12,33)
-        text=titleText
-    }
+    val logo=brand()
     body.addView(logo,LinearLayout.LayoutParams(-1,0,0.48f))
     val rows=listOf(
         listOf(Triple("▣  CANLI TV","Canlı TV",0xff168bff.toInt()),Triple("▶  FİLMLER","Film",0xffe51c36.toInt())),
@@ -133,11 +126,13 @@ class MainActivity : Activity() {
  private var loadingBar:ProgressBar?=null
  private var loadingText:TextView?=null
  private fun stopIntro(){intro?.release();intro=null}
- private fun loadingScreen(){val c=column().apply{gravity=17;setBackgroundColor(Color.rgb(12,16,25))};setContentView(c);add(c,label("⚡ TURBO IPTV ⚡",32f));loadingText=label("%0 — Hesap doğrulanıyor");add(c,loadingText!!);loadingBar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{max=100};c.addView(loadingBar,LinearLayout.LayoutParams(dp(300),dp(24)));loginStatus=null}
+ private fun loadingScreen(){val c=column().apply{gravity=17;setBackgroundColor(Color.rgb(12,16,25))};setContentView(c);c.addView(brand(),LinearLayout.LayoutParams(dp(220),dp(160)));loadingText=label("%0 — Hesap doğrulanıyor");add(c,loadingText!!);loadingBar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply{max=100};c.addView(loadingBar,LinearLayout.LayoutParams(dp(300),dp(24)));loginStatus=null}
  private fun progress(token:Int,p:Int,text:String){runOnUiThread{if(token==generation&&!isDestroyed){loadingBar?.progress=p;loadingText?.text="%$p — $text"}}}
  private val prefs by lazy { getSharedPreferences("turbo",MODE_PRIVATE) }
  private val red=Color.rgb(195,28,43)
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
+ private fun brand()=ImageView(this).apply{setImageResource(R.drawable.turbo_logo);scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription="TURBO IPTV player"}
+ private fun backdrop()=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xff300b19.toInt(),0xff050918.toInt(),0xff09264b.toInt()))
  private fun column()=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
  private fun label(s:String,size:Float=18f)=TextView(this).apply { text=s;textSize=size;setTextColor(Color.WHITE);setPadding(dp(8),dp(8),dp(8),dp(8)) }
  private fun button(s:String,action:()->Unit)=Button(this).apply { text=s;isAllCaps=false;setTextColor(Color.WHITE);isFocusable=true;setPadding(dp(12),dp(5),dp(12),dp(5)); val states=android.graphics.drawable.StateListDrawable(); for(state in arrayOf(intArrayOf(android.R.attr.state_focused),intArrayOf())) { states.addState(state,GradientDrawable().apply { setColor(if(state.isNotEmpty()) red else Color.rgb(35,43,57));cornerRadius=dp(6).toFloat() }) };background=states;setOnClickListener { action() } }
@@ -167,10 +162,11 @@ class MainActivity : Activity() {
     mark.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(1000).start();
     mark.postDelayed({if(!isFinishing&&!isDestroyed)mark.animate().alpha(0f).scaleX(1.08f).scaleY(1.08f).setDuration(450).withEndAction{if(!isFinishing&&!isDestroyed)startHome()}.start()},2550)}
  private fun startHome(){if(prefs.getString("mode","")=="xtream"){sessionServer=prefs.getString("server","")!!;sessionUser=prefs.getString("user","")!!;sessionPass=prefs.getString("pass","")!!;remember=true;if(sessionServer.isNotBlank()&&sessionUser.isNotBlank()&&sessionPass.isNotBlank()){refresh();return}};login()}
- private fun login(){loadingBar=null;loadingText=null;generation++;authenticated=false;accountInfo=null;tab="Giriş";val root=ScrollView(this).apply{setBackgroundColor(Color.rgb(12,16,25))};body=column().apply{setPadding(dp(24),dp(12),dp(24),dp(12))};root.addView(body);setContentView(root);add(body,label("⚡ TURBO IPTV ⚡",28f).apply{setTextColor(red);gravity=17});loginStatus=label("Hesabınıza giriş yapın");add(body,loginStatus!!);profile()}
+ private fun login(){loadingBar=null;loadingText=null;generation++;authenticated=false;accountInfo=null;tab="Giriş";val root=ScrollView(this).apply{setBackgroundColor(Color.rgb(12,16,25))};body=column().apply{setPadding(dp(24),dp(12),dp(24),dp(12))};root.addView(body,ScrollView.LayoutParams(dp(420),-2,android.view.Gravity.CENTER_HORIZONTAL));root.background=backdrop();setContentView(root);body.addView(brand(),LinearLayout.LayoutParams(-1,dp(140)));loginStatus=label("Hesabınıza giriş yapın");add(body,loginStatus!!);profile()}
 
  private fun show(page:String){ if(!authenticated){login();return}; player?.release();player=null;playing=false;overlay=null;tab=page
  if(page in listOf("Canlı TV","Film","Dizi")){browse(page);return}
+ if(page=="Ayarlar"){body=column().apply{background=backdrop();setPadding(dp(32),dp(8),dp(32),dp(8))};setContentView(body);add(body,button("‹ Ana Sayfa"){show("Ana Sayfa")});add(body,label("AYARLAR",26f).apply{gravity=17});settings();return}
  if(page=="Ana Sayfa"){body=column().apply{setBackgroundColor(Color.rgb(12,16,25));setPadding(dp(16),dp(8),dp(16),dp(8))};setContentView(body);dashboard();return}
  val root=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;setBackgroundColor(Color.rgb(12,16,25));setPadding(dp(10),dp(10),dp(10),dp(10)) };setContentView(root)
  menu=column().apply { setBackgroundColor(Color.rgb(28,36,50));setPadding(dp(8),dp(8),dp(8),dp(8)) };root.addView(menu,LinearLayout.LayoutParams(dp(155),-1));add(menu,label("⚡ TURBO IPTV",22f).apply { setTextColor(red);setTypeface(null,Typeface.BOLD) })
@@ -241,7 +237,7 @@ class MainActivity : Activity() {
     add(c,button("İzleme geçmişini sil"){android.app.AlertDialog.Builder(this).setTitle("İzleme geçmişi silinsin mi?").setPositiveButton("Sil"){_,_->prefs.edit().remove("recent").apply();
     msg("Geçmiş silindi")}.setNegativeButton("İptal",null).show()});
     add(c,button("Çıkış yap"){logout()});
-    add(c,label("TURBO IPTV v1.6"))}
+    add(c,button("Ebeveyn kilidi"){parental()});add(c,label("TURBO IPTV player v1.7"))}
  private fun account(){if(sessionServer.isBlank()){msg("Xtream hesabı kayıtlı değil");
     show("Profiller");
     return};
@@ -253,7 +249,7 @@ class MainActivity : Activity() {
     runOnUiThread{if(!isDestroyed&&token==generation)android.app.AlertDialog.Builder(this).setTitle("Hesabınız").setMessage(info).setPositiveButton("Tamam",null).show()}}catch(e:Exception){runOnUiThread{if(!isDestroyed)msg("Hesap bilgileri alınamadı")}}}.start()}
  private fun valid(s:String)=s.startsWith("http://",true)||s.startsWith("https://",true)
  private fun enc(s:String)=URLEncoder.encode(s,"UTF-8")
- private fun get(s:String):String {val c=URL(s).openConnection() as java.net.HttpURLConnection;try{c.connectTimeout=15000;c.readTimeout=45000;c.instanceFollowRedirects=true;c.setRequestProperty("User-Agent","Mozilla/5.0 TURBO IPTV/1.6");c.setRequestProperty("Accept","*/*");val code=c.responseCode;if(code !in 200..299)throw IllegalStateException("HTTP $code");return c.inputStream.bufferedReader(Charsets.UTF_8).use{it.readText()}.trimStart('\uFEFF')}finally{c.disconnect()}}
+ private fun get(s:String):String {val c=URL(s).openConnection() as java.net.HttpURLConnection;try{c.connectTimeout=15000;c.readTimeout=45000;c.instanceFollowRedirects=true;c.setRequestProperty("User-Agent","Mozilla/5.0 TURBO IPTV/1.7");c.setRequestProperty("Accept","*/*");val code=c.responseCode;if(code !in 200..299)throw IllegalStateException("HTTP $code");return c.inputStream.bufferedReader(Charsets.UTF_8).use{it.readText()}.trimStart('\uFEFF')}finally{c.disconnect()}}
  private fun error(e:Exception):String=when(e){is java.net.UnknownHostException->"Sunucu adresi bulunamadı";is java.net.SocketTimeoutException->"Sunucu zaman aşımı";is java.net.ConnectException->"Sunucuya bağlantı kurulamadı";is javax.net.ssl.SSLException->"SSL bağlantı hatası";is org.json.JSONException->"Sunucu beklenen JSON verisini göndermedi";is IllegalStateException->e.message?.takeIf{it.startsWith("HTTP ")||it=="Hesap doğrulanamadı"||it=="İçerik bulunamadı"}?:"Sunucu yanıtı geçersiz";else->"Bağlantı hatası"}
  private fun api(action:String):String {val s=sessionServer;val u=enc(sessionUser);val p=enc(sessionPass);return "$s/player_api.php?username=$u&password=$p"+(if(action.isBlank()) "" else "&action=$action")}
  private fun stream(kind:String,id:String,ext:String):String {val s=sessionServer;val u=enc(sessionUser);val p=enc(sessionPass);return "$s/$kind/$u/$p/$id.$ext"}
@@ -322,27 +318,26 @@ class MainActivity : Activity() {
     if(b!=null){val scaled=android.graphics.Bitmap.createScaledBitmap(b,minOf(b.width,320),minOf(b.height,480),true);
     images.put(url,scaled);
     runOnUiThread{if(!isDestroyed)target.setImageBitmap(scaled)}}}catch(_:Exception){}}}}}
- private fun browse(page:String){val root=LinearLayout(this).apply{setBackgroundColor(0xff0c1019.toInt());
-    setPadding(dp(8),dp(8),dp(8),dp(8))};
-    setContentView(root);
-    val side=column();
-    root.addView(side,LinearLayout.LayoutParams(dp(190),-1));
-    add(side,button("‹ Ana Sayfa"){show("Ana Sayfa")});
-    add(side,label(page,22f));
-    val all=entries.filter{it.type==page};
-    val groups=all.map{it.group}.distinct();
-    val cats=ListView(this);
-    side.addView(cats,LinearLayout.LayoutParams(-1,0,1f));
-    val keys=listOf<String?>(null)+groups;
-    cats.adapter=ArrayAdapter(this,android.R.layout.simple_list_item_1,keys.map{if(it==null)"Tümü" else categoryNames[page+":"+it]?:it.ifBlank{"Diğer"}});
-    body=column();
-    root.addView(body,LinearLayout.LayoutParams(0,-1,1f));
-    add(body,label(page,24f));
-    fun select(pos:Int){activeGroup=keys[pos];
-    render(all.filter{activeGroup==null||it.group==activeGroup})};
-    cats.setOnItemClickListener{_,_,pos,_->select(pos)};
-    select(0);
-    cats.requestFocus()}
+ private fun groupName(type:String,group:String)=categoryNames["$type:$group"]?:group.ifBlank{"Diğer"}
+ private fun lockKey(type:String,group:String)="$type:$group"
+ private fun locked(type:String,group:String):Boolean{
+    val key=lockKey(type,group)
+    val name=groupName(type,group)
+    val adult=Regex("(?i)xxx|\\+18|18\\+|adult|yetişkin").containsMatchIn(name)
+    return key in prefs.getStringSet("lockedGroups",emptySet())!! || (adult && key !in prefs.getStringSet("allowedGroups",emptySet())!!)
+ }
+ private fun pin(action:()->Unit){val input=field("4 haneli PIN","",true).apply{inputType=18;filters=arrayOf(android.text.InputFilter.LengthFilter(4))};android.app.AlertDialog.Builder(this).setTitle("Ebeveyn PIN").setView(input).setPositiveButton("Tamam"){_,_->if(input.text.toString()==prefs.getString("parentPin","0000"))action() else msg("Yanlış PIN")}.setNegativeButton("İptal",null).show()}
+ private fun parental(){pin{val types=arrayOf("Canlı TV","Film","Dizi","PIN değiştir");android.app.AlertDialog.Builder(this).setTitle("Ebeveyn kilidi").setItems(types){_,i->if(i==3){val input=field("Yeni 4 haneli PIN","",true).apply{inputType=18;filters=arrayOf(android.text.InputFilter.LengthFilter(4))};android.app.AlertDialog.Builder(this).setTitle("PIN değiştir").setView(input).setPositiveButton("Kaydet"){_,_->val v=input.text.toString();if(v.matches(Regex("[0-9]{4}")))prefs.edit().putString("parentPin",v).apply() else msg("4 rakam girin")}.setNegativeButton("İptal",null).show()}else{val type=types[i];val groups=entries.filter{it.type==type}.map{it.group}.distinct();val checked=groups.map{locked(type,it)}.toBooleanArray();android.app.AlertDialog.Builder(this).setTitle(type).setMultiChoiceItems(groups.map{groupName(type,it)}.toTypedArray(),checked){_,j,v->checked[j]=v}.setPositiveButton("Kaydet"){_,_->val locks=prefs.getStringSet("lockedGroups",emptySet())!!.toMutableSet();val allowed=prefs.getStringSet("allowedGroups",emptySet())!!.toMutableSet();groups.forEachIndexed{j,g->val k=lockKey(type,g);if(checked[j]){locks.add(k);allowed.remove(k)}else{locks.remove(k);allowed.add(k)}};prefs.edit().putStringSet("lockedGroups",locks).putStringSet("allowedGroups",allowed).apply()}.setNegativeButton("İptal",null).show()}}.show()}}
+ private fun categoryIcon(name:String):String{val n=name.lowercase();return when{ "netflix" in n->"N";"amazon" in n||"prime" in n->"▶";"disney" in n->"✦";"spor" in n->"⚽";"komedi" in n->"☺";"korku" in n->"☾";"belgesel" in n->"◎";"aksiyon" in n->"⚡";else->"▣"}}
+ private fun browse(page:String){val root=LinearLayout(this).apply{background=backdrop();setPadding(dp(8),dp(8),dp(8),dp(8))};setContentView(root)
+    val side=column();root.addView(side,LinearLayout.LayoutParams(dp(190),-1));add(side,button("‹ Ana Sayfa"){show("Ana Sayfa")});add(side,label(page,22f))
+    val all=entries.filter{it.type==page};val keys=listOf<String?>(null)+all.map{it.group}.distinct();val cats=ListView(this);side.addView(cats,LinearLayout.LayoutParams(-1,0,1f));cats.adapter=ArrayAdapter(this,android.R.layout.simple_list_item_1,keys.map{g->if(g==null)"Tümü" else (if(locked(page,g))"🔒" else categoryIcon(groupName(page,g)))+"  "+groupName(page,g)})
+    body=column();root.addView(body,LinearLayout.LayoutParams(0,-1,1f));val header=LinearLayout(this);header.addView(label(page,24f),LinearLayout.LayoutParams(0,-2,1f));val q=field(when(page){"Film"->"Filmlerde ara...";"Dizi"->"Dizilerde ara...";else->"Kanallarda ara..."},"");header.addView(q,LinearLayout.LayoutParams(dp(230),-2));add(body,header)
+    activeGroup=null
+    fun update(){render(all.filter{(activeGroup==null&&!locked(page,it.group)||activeGroup!=null&&it.group==activeGroup)&&it.name.contains(q.text.toString(),true)})}
+    cats.setOnItemClickListener{_,_,pos,_->val g=keys[pos];if(g!=null&&locked(page,g))pin{activeGroup=g;update()}else{activeGroup=g;update()}}
+    q.addTextChangedListener(object:android.text.TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){update()};override fun afterTextChanged(s:android.text.Editable?){}})
+    update();cats.requestFocus()}
  private fun itemAdapter(items:List<Entry>,poster:Boolean)=object:BaseAdapter(){override fun getCount()=items.size;
     override fun getItem(p:Int)=items[p];
     override fun getItemId(p:Int)=p.toLong();
@@ -375,6 +370,7 @@ class MainActivity : Activity() {
  private fun hideOverlay(){
     overlay?.let{playbackRoot.removeView(it)}
     overlay=null
+    playbackRoot.getChildAt(0).layoutParams=FrameLayout.LayoutParams(-1,-1)
     playbackRoot.getChildAt(0).requestFocus()
  }
  private fun liveChannels():List<Entry>{
@@ -409,6 +405,7 @@ class MainActivity : Activity() {
     }
     playbackRoot.addView(panel,FrameLayout.LayoutParams(dp(300),-1,android.view.Gravity.LEFT))
     overlay=panel
+    playbackRoot.getChildAt(0).layoutParams=FrameLayout.LayoutParams((resources.displayMetrics.widthPixels-dp(320)).coerceAtLeast(dp(120)),resources.displayMetrics.heightPixels/2,android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL)
     list.requestFocus()
     list.setSelection(channels.indexOf(e).coerceAtLeast(0))
  }
