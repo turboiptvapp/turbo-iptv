@@ -1,4 +1,4 @@
-name: TURBO IPTV v2.2
+name: TURBO IPTV v2.3 FINAL
 
 on:
   workflow_dispatch:
@@ -18,13 +18,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Find v2.2 project
+      - name: Find v2.3 project
         run: |
-          find . -name 'settings.gradle*'
-          PROJECT=$(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2.2' | head -n 1)
+          PROJECT=$(find . -type f -name settings.gradle.kts | grep -i 'v2.3' | head -n 1)
 
           if [ -z "$PROJECT" ]; then
-            echo "ERROR: v2.2 source folder not found"
+            echo "v2.3 project not found"
             exit 1
           fi
 
@@ -47,5 +46,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TURBO-IPTV-v2.2
+          name: TURBO-IPTV-v2.3-FINAL
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
