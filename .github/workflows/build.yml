@@ -18,10 +18,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set project directory
+      - name: Find v2.4 project
         run: |
-          test -f TURBO-IPTV-v2.4/settings.gradle.kts
-          echo "PROJECT_DIR=TURBO-IPTV-v2.4" >> "$GITHUB_ENV"
+          find . -name 'settings.gradle*'
+          mapfile -t PROJECTS < <(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2\.4' || true)
+
+          if [ "${#PROJECTS[@]}" -ne 1 ]; then
+            echo "Expected exactly one v2.4 project"
+            printf '%s\n' "${PROJECTS[@]}"
+            exit 1
+          fi
+
+          PROJECT="${PROJECTS[0]}"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT"
 
       - name: Android SDK
         run: |
