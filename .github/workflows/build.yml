@@ -18,9 +18,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set project directory
+      - name: Find project
         run: |
-          echo "PROJECT_DIR=TURBO-IPTV-v2.1-source/turbo-iptv-v1.6-final-source" >> "$GITHUB_ENV"
+          PROJECT=$(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2.1' | head -n 1)
+
+          if [ -z "$PROJECT" ]; then
+            echo "v2.1 project not found"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT"
 
       - name: Android SDK
         run: |
