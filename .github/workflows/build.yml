@@ -18,10 +18,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set project directory
+      - name: Find v2.2 project
         run: |
-          test -f TURBO-IPTV-v2.2/settings.gradle.kts
-          echo "PROJECT_DIR=TURBO-IPTV-v2.2" >> "$GITHUB_ENV"
+          find . -name 'settings.gradle*'
+          PROJECT=$(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2.2' | head -n 1)
+
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: v2.2 source folder not found"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT"
 
       - name: Android SDK
         run: |
