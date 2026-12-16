@@ -1,4 +1,4 @@
-name: TURBO IPTV v2.3 FINAL
+name: TURBO IPTV v2.4 FINAL
 
 on:
   workflow_dispatch:
@@ -18,17 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Find v2.3 project
+      - name: Set project directory
         run: |
-          PROJECT=$(find . -type f -name settings.gradle.kts | grep -i 'v2.3' | head -n 1)
-
-          if [ -z "$PROJECT" ]; then
-            echo "v2.3 project not found"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
-          echo "Project found: $PROJECT"
+          test -f TURBO-IPTV-v2.4/settings.gradle.kts
+          echo "PROJECT_DIR=TURBO-IPTV-v2.4" >> "$GITHUB_ENV"
 
       - name: Android SDK
         run: |
@@ -46,5 +39,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TURBO-IPTV-v2.3-FINAL
+          name: TURBO-IPTV-v2.4-FINAL
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
