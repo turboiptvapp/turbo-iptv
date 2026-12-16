@@ -1,10 +1,9 @@
-name: TURBO IPTV APK v2.0
+name: TURBO IPTV APK v2.1
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build.yml'
       - '**'
 
 jobs:
@@ -20,9 +19,9 @@ jobs:
 
       - name: Find project
         run: |
-          PROJECT=$(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2.0' | head -n 1)
+          PROJECT=$(find . -type f \( -name settings.gradle.kts -o -name settings.gradle \) | grep -i 'v2.1' | head -n 1)
           if [ -z "$PROJECT" ]; then
-            echo "v2.0 project not found"
+            echo "v2.1 project not found"
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
@@ -42,5 +41,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TURBO-IPTV-v2.0
+          name: TURBO-IPTV-v2.1
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
